@@ -20,7 +20,7 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     # Enable pgvector extension
-    op.execute("CREATE EXTENSION IF NOT EXISTS vector;")
+    op.execute("CREATE EXTENSION IF NOT EXISTS vector")
 
     # 1. Person table
     op.create_table(
@@ -34,14 +34,15 @@ def upgrade() -> None:
     op.create_index("ix_person_is_active", "person", ["is_active"])
 
     # 2. LocationPoint table
-    location_type_enum = postgresql.ENUM("ENTRY", "WORKSTATION", name="location_type", create_type=True)
-    location_type_enum.create(op.get_bind(), checkfirst=True)
-
     op.create_table(
         "location_point",
         sa.Column("id", sa.Integer(), autoincrement=True, nullable=False),
         sa.Column("name", sa.String(length=255), nullable=False),
-        sa.Column("type", location_type_enum, nullable=False),
+        sa.Column(
+            "type",
+            sa.Enum("ENTRY", "WORKSTATION", name="location_type", create_type=True),
+            nullable=False,
+        ),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("name"),
     )
@@ -88,15 +89,16 @@ def upgrade() -> None:
     op.create_index("ix_record_location_timestamp", "record", ["location_id", "timestamp"])
 
     # 5. Session table
-    session_type_enum = postgresql.ENUM("WORK", "REST", name="session_type", create_type=True)
-    session_type_enum.create(op.get_bind(), checkfirst=True)
-
     op.create_table(
         "session",
         sa.Column("id", sa.BigInteger(), autoincrement=True, nullable=False),
         sa.Column("person_id", sa.BigInteger(), nullable=False),
         sa.Column("work_date", sa.Date(), nullable=False),
-        sa.Column("type", session_type_enum, nullable=False),
+        sa.Column(
+            "type",
+            sa.Enum("WORK", "REST", name="session_type", create_type=True),
+            nullable=False,
+        ),
         sa.Column("start_time", sa.DateTime(timezone=True), nullable=False),
         sa.Column("end_time", sa.DateTime(timezone=True), nullable=True),
         sa.ForeignKeyConstraint(["person_id"], ["person.id"], ondelete="CASCADE"),
@@ -115,13 +117,13 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     op.drop_table("session")
-    op.execute("DROP TYPE IF EXISTS session_type;")
+    op.execute("DROP TYPE IF EXISTS session_type")
 
     op.drop_table("record")
 
     op.drop_table("face")
 
     op.drop_table("location_point")
-    op.execute("DROP TYPE IF EXISTS location_type;")
+    op.execute("DROP TYPE IF EXISTS location_type")
 
     op.drop_table("person")
