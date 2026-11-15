@@ -1,6 +1,7 @@
 """Pydantic schemas package."""
 
 from app.schemas.base import BaseSchema
+from app.schemas.face import FaceBase, FaceCreate, FaceResponse, FaceUpdate
 from app.schemas.person import PersonBase, PersonCreate, PersonResponse, PersonUpdate
 
 __all__ = [
@@ -9,4 +10,8 @@ __all__ = [
     "PersonCreate",
     "PersonUpdate",
     "PersonResponse",
+    "FaceBase",
+    "FaceCreate",
+    "FaceUpdate",
+    "FaceResponse",
 ]

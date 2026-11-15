@@ -178,16 +178,16 @@ acms-backend/
    - Базовая модель `base.py` с `DeclarativeBase` и `AsyncAttrs`.
    - Модели перечислений `enums.py` (`LocationType`, `SessionType`).
    - Модели `person.py`, `face.py`, `location_point.py`, `record.py`, `session.py` с индексами и связями.
-4. **Базовый фундамент (CRUD, миграции и инфраструктура тестов):**
+4. **[ВЫПОЛНЕНО] Базовый фундамент (CRUD, миграции и инфраструктура тестов):**
    - Базовые схемы: `app/schemas/base.py` (Pydantic v2 конфигурация с `from_attributes=True`).
    - Базовый CRUD: `app/crud/base.py` (универсальный класс `CRUDBase[ModelType, CreateSchemaType, UpdateSchemaType]` с асинхронными методами `get`, `get_multi`, `create`, `update`, `remove` и поддержкой `commit: bool = True`).
    - Миграции Alembic: настройка `alembic/env.py` (подключение `asyncpg`, `Base.metadata`, регистрация расширения `vector`), создание и проверка первичной миграции БД.
    - Инфраструктура тестов: `tests/conftest.py` с фикстурами тестового асинхронного движка, сессии с транзакционным откатом (`savepoint/rollback`).
-5. **Вертикальный срез: Person (Сотрудники):**
+5. **[ВЫПОЛНЕНО] Вертикальный срез: Person (Сотрудники):**
    - Схемы: `app/schemas/person.py` (`PersonBase`, `PersonCreate`, `PersonUpdate`, `PersonResponse`).
    - CRUD: `app/crud/person.py` (`CRUDPerson` с методами `get_multi_by_status`, `get_by_department`).
    - Тесты: модульные тесты схем + интеграционные CRUD-тесты для `Person`.
-6. **Вертикальный срез: Face (Биометрия и FaceID):**
+6. **[ВЫПОЛНЕНО] Вертикальный срез: Face (Биометрия и FaceID):**
    - Схемы: `app/schemas/face.py` (`FaceBase`, `FaceCreate`, `FaceUpdate`, `FaceResponse` с валидацией размерности вектора 512).
    - CRUD: `app/crud/face.py` (`CRUDFace` с методами `get_by_person_id` и векторным поиском `search_by_embedding` на базе косинусного расстояния pgvector).
    - Тесты: валидация эмбеддингов + интеграционные CRUD-тесты и тесты поиска похожих лиц.
