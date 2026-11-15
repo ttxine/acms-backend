@@ -4,6 +4,7 @@ from collections.abc import AsyncGenerator
 import pytest
 import pytest_asyncio
 from sqlalchemy import text
+from sqlalchemy.pool import NullPool
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -20,8 +21,8 @@ async def test_engine() -> AsyncGenerator[AsyncEngine, None]:
     """Provide session-scoped async engine with automatic schema creation."""
     engine = create_async_engine(
         settings.async_test_database_url,
+        poolclass=NullPool,
         future=True,
-        pool_pre_ping=True,
     )
     # Check database connectivity and ensure schema
     try:
