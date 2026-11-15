@@ -167,26 +167,39 @@ acms-backend/
 
 ## 3. План реализации этапа
 
-1. **Инфраструктура и зависимости:**
+1. **[ВЫПОЛНЕНО] Инфраструктура и зависимости:**
    - Создать `requirements.txt` (fastapi, uvicorn, sqlalchemy[asyncio], asyncpg, pgvector, pydantic, pydantic-settings, alembic, pytest, pytest-asyncio).
    - Создать `docker-compose.yml` с образом `pgvector/pgvector:pg16` и тестовой БД.
-   - Создать `.env.example`.
-2. **Ядро приложения:**
+   - Создать `.env.example` и `.gitignore`.
+2. **[ВЫПОЛНЕНО] Ядро приложения:**
    - `app/core/config.py`: настройки через `BaseSettings`.
    - `app/core/database.py`: создание `create_async_engine` и `async_sessionmaker`.
-3. **Модели данных (`app/models/`):**
-   - Базовая модель `base.py` с `DeclarativeBase`.
-   - Модели перечислений `enums.py`.
-   - Модели `person.py`, `face.py`, `location_point.py`, `record.py`, `session.py` со связями `relationship`.
-4. **Схемы данных (`app/schemas/`):**
-   - Pydantic v2 схемы с разделением `Base`, `Create`, `Update`, `Response` для всех сущностей.
-5. **CRUD-слой (`app/crud/`):**
-   - Базовый `CRUDBase` с дженериками `[ModelType, CreateSchemaType, UpdateSchemaType]`.
-   - Специфичные классы `CRUDPerson`, `CRUDFace`, `CRUDLocationPoint`, `CRUDRecord`, `CRUDSession`.
-6. **Миграции Alembic:**
-   - Инициализация асинхронного `alembic/env.py`.
-   - Создание миграции: `CREATE EXTENSION IF NOT EXISTS vector;` и создание таблиц с индексами.
-7. **Тестирование (`tests/`):**
-   - Настройка фикстур `conftest.py`.
-   - Модульные тесты валидации схем.
-   - Тесты операций CRUD и доменных методов.
+3. **[ВЫПОЛНЕНО] Модели данных (`app/models/`):**
+   - Базовая модель `base.py` с `DeclarativeBase` и `AsyncAttrs`.
+   - Модели перечислений `enums.py` (`LocationType`, `SessionType`).
+   - Модели `person.py`, `face.py`, `location_point.py`, `record.py`, `session.py` с индексами и связями.
+4. **Базовый фундамент (CRUD, миграции и инфраструктура тестов):**
+   - Базовые схемы: `app/schemas/base.py` (Pydantic v2 конфигурация с `from_attributes=True`).
+   - Базовый CRUD: `app/crud/base.py` (универсальный класс `CRUDBase[ModelType, CreateSchemaType, UpdateSchemaType]` с асинхронными методами `get`, `get_multi`, `create`, `update`, `remove` и поддержкой `commit: bool = True`).
+   - Миграции Alembic: настройка `alembic/env.py` (подключение `asyncpg`, `Base.metadata`, регистрация расширения `vector`), создание и проверка первичной миграции БД.
+   - Инфраструктура тестов: `tests/conftest.py` с фикстурами тестового асинхронного движка, сессии с транзакционным откатом (`savepoint/rollback`).
+5. **Вертикальный срез: Person (Сотрудники):**
+   - Схемы: `app/schemas/person.py` (`PersonBase`, `PersonCreate`, `PersonUpdate`, `PersonResponse`).
+   - CRUD: `app/crud/person.py` (`CRUDPerson` с методами `get_multi_by_status`, `get_by_department`).
+   - Тесты: модульные тесты схем + интеграционные CRUD-тесты для `Person`.
+6. **Вертикальный срез: Face (Биометрия и FaceID):**
+   - Схемы: `app/schemas/face.py` (`FaceBase`, `FaceCreate`, `FaceUpdate`, `FaceResponse` с валидацией размерности вектора 512).
+   - CRUD: `app/crud/face.py` (`CRUDFace` с методами `get_by_person_id` и векторным поиском `search_by_embedding` на базе косинусного расстояния pgvector).
+   - Тесты: валидация эмбеддингов + интеграционные CRUD-тесты и тесты поиска похожих лиц.
+7. **Вертикальный срез: LocationPoint (Точки доступа и рабочие места):**
+   - Схемы: `app/schemas/location_point.py` (`LocationPointBase`, `LocationPointCreate`, `LocationPointUpdate`, `LocationPointResponse`).
+   - CRUD: `app/crud/location_point.py` (`CRUDLocationPoint` с фильтрацией `get_by_type`).
+   - Тесты: модульные тесты схем + интеграционные CRUD-тесты для `LocationPoint`.
+8. **Вертикальный срез: Record (Журнал проходов и событий):**
+   - Схемы: `app/schemas/record.py` (`RecordBase`, `RecordCreate`, `RecordUpdate`, `RecordResponse`).
+   - CRUD: `app/crud/record.py` (`CRUDRecord` с выборками по диапазону времени `get_by_time_range`, сотруднику, локации, направлению).
+   - Тесты: модульные тесты схем + интеграционные CRUD-тесты с проверкой поведения внешних ключей `ON DELETE SET NULL` и `RESTRICT`.
+9. **Вертикальный срез: Session (Рабочие сессии и тайм-трекинг):**
+   - Схемы: `app/schemas/session.py` (`SessionBase`, `SessionCreate`, `SessionUpdate`, `SessionResponse`).
+   - CRUD: `app/crud/session.py` (`CRUDSession` с методами `get_active_session` и `get_sessions_by_date`).
+   - Тесты: модульные тесты схем + интеграционные CRUD-тесты управления жизненным циклом сессий (открытие, закрытие, активный статус).
