@@ -191,7 +191,7 @@ acms-backend/
    - Схемы: `app/schemas/face.py` (`FaceBase`, `FaceCreate`, `FaceUpdate`, `FaceResponse` с валидацией размерности вектора 512).
    - CRUD: `app/crud/face.py` (`CRUDFace` с методами `get_by_person_id` и векторным поиском `search_by_embedding` на базе косинусного расстояния pgvector).
    - Тесты: валидация эмбеддингов + интеграционные CRUD-тесты и тесты поиска похожих лиц.
-7. **Вертикальный срез: LocationPoint (Точки доступа и рабочие места):**
+7. **[ВЫПОЛНЕНО] Вертикальный срез: LocationPoint (Точки доступа и рабочие места):**
    - Схемы: `app/schemas/location_point.py` (`LocationPointBase`, `LocationPointCreate`, `LocationPointUpdate`, `LocationPointResponse`).
    - CRUD: `app/crud/location_point.py` (`CRUDLocationPoint` с фильтрацией `get_by_type`).
    - Тесты: модульные тесты схем + интеграционные CRUD-тесты для `LocationPoint`.

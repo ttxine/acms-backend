@@ -2,6 +2,12 @@
 
 from app.schemas.base import BaseSchema
 from app.schemas.face import FaceBase, FaceCreate, FaceResponse, FaceUpdate
+from app.schemas.location_point import (
+    LocationPointBase,
+    LocationPointCreate,
+    LocationPointResponse,
+    LocationPointUpdate,
+)
 from app.schemas.person import PersonBase, PersonCreate, PersonResponse, PersonUpdate
 
 __all__ = [
@@ -14,4 +20,8 @@ __all__ = [
     "FaceCreate",
     "FaceUpdate",
     "FaceResponse",
+    "LocationPointBase",
+    "LocationPointCreate",
+    "LocationPointUpdate",
+    "LocationPointResponse",
 ]
