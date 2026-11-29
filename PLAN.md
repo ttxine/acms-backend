@@ -199,7 +199,7 @@ acms-backend/
    - Схемы: `app/schemas/record.py` (`RecordBase`, `RecordCreate`, `RecordUpdate`, `RecordResponse`).
    - CRUD: `app/crud/record.py` (`CRUDRecord` с выборками по диапазону времени `get_by_time_range`, сотруднику, локации, направлению).
    - Тесты: модульные тесты схем + интеграционные CRUD-тесты с проверкой поведения внешних ключей `ON DELETE SET NULL` и `RESTRICT`.
-9. **Вертикальный срез: Session (Рабочие сессии и тайм-трекинг):**
+9. **[ВЫПОЛНЕНО] Вертикальный срез: Session (Рабочие сессии и тайм-трекинг):**
    - Схемы: `app/schemas/session.py` (`SessionBase`, `SessionCreate`, `SessionUpdate`, `SessionResponse`).
    - CRUD: `app/crud/session.py` (`CRUDSession` с методами `get_active_session` и `get_sessions_by_date`).
    - Тесты: модульные тесты схем + интеграционные CRUD-тесты управления жизненным циклом сессий (открытие, закрытие, активный статус).
