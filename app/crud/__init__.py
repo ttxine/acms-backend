@@ -4,6 +4,7 @@ from app.crud.base import CRUDBase
 from app.crud.face import CRUDFace, face
 from app.crud.location_point import CRUDLocationPoint, location_point
 from app.crud.person import CRUDPerson, person
+from app.crud.record import CRUDRecord, record
 
 __all__ = [
     "CRUDBase",
@@ -13,4 +14,6 @@ __all__ = [
     "face",
     "CRUDLocationPoint",
     "location_point",
+    "CRUDRecord",
+    "record",
 ]

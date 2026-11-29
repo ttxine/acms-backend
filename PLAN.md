@@ -195,7 +195,7 @@ acms-backend/
    - Схемы: `app/schemas/location_point.py` (`LocationPointBase`, `LocationPointCreate`, `LocationPointUpdate`, `LocationPointResponse`).
    - CRUD: `app/crud/location_point.py` (`CRUDLocationPoint` с фильтрацией `get_by_type`).
    - Тесты: модульные тесты схем + интеграционные CRUD-тесты для `LocationPoint`.
-8. **Вертикальный срез: Record (Журнал проходов и событий):**
+8. **[ВЫПОЛНЕНО] Вертикальный срез: Record (Журнал проходов и событий):**
    - Схемы: `app/schemas/record.py` (`RecordBase`, `RecordCreate`, `RecordUpdate`, `RecordResponse`).
    - CRUD: `app/crud/record.py` (`CRUDRecord` с выборками по диапазону времени `get_by_time_range`, сотруднику, локации, направлению).
    - Тесты: модульные тесты схем + интеграционные CRUD-тесты с проверкой поведения внешних ключей `ON DELETE SET NULL` и `RESTRICT`.

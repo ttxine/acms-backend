@@ -9,6 +9,7 @@ from app.schemas.location_point import (
     LocationPointUpdate,
 )
 from app.schemas.person import PersonBase, PersonCreate, PersonResponse, PersonUpdate
+from app.schemas.record import RecordBase, RecordCreate, RecordResponse, RecordUpdate
 
 __all__ = [
     "BaseSchema",
@@ -24,4 +25,8 @@ __all__ = [
     "LocationPointCreate",
     "LocationPointUpdate",
     "LocationPointResponse",
+    "RecordBase",
+    "RecordCreate",
+    "RecordUpdate",
+    "RecordResponse",
 ]
