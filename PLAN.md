@@ -22,19 +22,18 @@ acms-backend/
 │   └── script.py.mako
 ├── app/
 │   ├── api/
-│   │   ├── dependencies.py   # Инъекции зависимостей (получение сессии БД, проверка токенов)
+│   │   ├── dependencies.py   # Инъекции зависимостей (получение сессии БД, сервисы)
 │   │   └── v1/
-│   │       ├── endpoints/    # REST API эндпоинты (следующий этап)
-│   │       │   ├── employees.py
-│   │       │   ├── biometrics.py
+│   │       ├── endpoints/    # REST API эндпоинты (Этап 2)
+│   │       │   ├── persons.py
+│   │       │   ├── faces.py
 │   │       │   ├── location_points.py
 │   │       │   ├── records.py
 │   │       │   └── sessions.py
 │   │       └── router.py     # Сборка всех роутеров API v1
 │   ├── core/
 │   │   ├── config.py         # Настройки окружения (Pydantic BaseSettings)
-│   │   ├── database.py       # Инициализация AsyncEngine и AsyncSession
-│   │   └── security.py       # API-ключи для камер/терминалов, JWT для админов
+│   │   └── database.py       # Инициализация AsyncEngine и AsyncSession
 │   ├── crud/                 # Слой работы с БД
 │   │   ├── base.py           # Базовый класс CRUDBase с поддержкой commit/flush
 │   │   ├── person.py         # CRUD с фильтрацией по статусу и отделу
@@ -63,7 +62,9 @@ acms-backend/
 ├── tests/                    # Автотесты (pytest + pytest-asyncio)
 │   ├── conftest.py           # Фикстуры БД с транзакционным откатом (rollback)
 │   ├── test_schemas/         # Модульные тесты схем Pydantic
-│   └── test_crud/            # Интеграционные тесты CRUD-слоя
+│   ├── test_crud/            # Интеграционные тесты CRUD-слоя
+│   ├── test_services/        # Тесты бизнес-логики сервисного слоя
+│   └── test_api/             # Интеграционные тесты REST API (httpx AsyncClient)
 ├── docker-compose.yml        # PostgreSQL 16 + pgvector для локальной разработки и тестов
 ├── .env.example
 ├── alembic.ini
@@ -72,7 +73,7 @@ acms-backend/
 
 ---
 
-# Текущая задача: Реализовать базовый CRUD и слой данных
+# Этап 1 [ВЫПОЛНЕНО]: Реализовать базовый CRUD и слой данных
 
 ## 1. Согласованные архитектурные решения
 
@@ -203,3 +204,75 @@ acms-backend/
    - Схемы: `app/schemas/session.py` (`SessionBase`, `SessionCreate`, `SessionUpdate`, `SessionResponse`).
    - CRUD: `app/crud/session.py` (`CRUDSession` с методами `get_active_session` и `get_sessions_by_date`).
    - Тесты: модульные тесты схем + интеграционные CRUD-тесты управления жизненным циклом сессий (открытие, закрытие, активный статус).
+
+---
+
+# Текущая задача (Этап 2): Сервисный слой бизнес-логики и REST API эндпоинты
+
+## 1. Согласованные архитектурные решения (Этап 2)
+
+1. **Авторизация и конфигурация (MVP):**
+   - На этапе MVP все эндпоинты открытые (без JWT/API-ключей; `app/core/security.py` вынесен за рамки текущего этапа).
+   - Все вычисления времени, `work_date` и аналитики выполняются в **UTC** (`DateTime(timezone=True)`).
+
+2. **Разделение распознавания лиц и регистрации проходов:**
+   - Распознавание лица выполняется в `POST /api/v1/faces/recognize` (`{embedding, limit=1, threshold=None}` $\rightarrow$ список кандидатов `[{face_id, person_id, full_name, department, is_active, distance, confidence_score}]`, где `confidence_score = max(0.0, 1.0 - distance)`).
+   - Порог уверенности и принятие решения об `access_granted` остаются на стороне front-end (сервер не хранит глобальный `FACE_DISTANCE_THRESHOLD`).
+   - Клиент передаёт результат прохода в `POST /api/v1/records/` (`RecordCreate`), который вызывает `AttendanceService.process_record`.
+
+3. **Бизнес-логика `AttendanceService` (`app/services/attendance.py`):**
+   - Атомарная транзакция (`commit=False` на уровне CRUD, единый `db.commit()`).
+   - Проверка существования `location_point` и (если задан) `person` (`404`, если не найдены).
+   - Защита неактивных сотрудников: если `person.is_active == False`, сервер принудительно выставляет `access_granted = False` (пишет отказ в `Record` и не изменяет `Session`).
+   - **Машина состояний сессий** (при `access_granted=True` и `person_id != None`):
+     - `ENTRY` + `is_entry=True` $\rightarrow$ открывает `REST`.
+     - `WORKSTATION` + `is_entry=True` $\rightarrow$ переводит в `WORK` (закрывает `REST`).
+     - `WORKSTATION` + `is_entry=False` $\rightarrow$ переводит в `REST` (закрывает `WORK`).
+     - `ENTRY` + `is_entry=False` $\rightarrow$ закрывает любую активную сессию (`WORK` или `REST`).
+   - **Идемпотентность и обработка аномалий:**
+     - Повторный скан того же целевого типа (`WORK` при уже активной `WORK` и т.д.) сохраняет текущую активную сессию.
+     - Просроченная активная сессия за прошлую дату (`active_session.work_date != ts.date()`) автоматически закрывается с `end_time = ts`, после чего выполняется целевое действие текущего прохода.
+     - Выход без активной сессии не вызывает ошибки — фиксируется только `Record`.
+   - **Аналитика и ручное управление сессиями:**
+     - `get_person_summary(db, person_id, start_date, end_date)` — расчёт `work_seconds`, `rest_seconds`, `total_presence_seconds` (с учётом текущей активной сессии в границах интервала) и `current_status` (`WORK` / `REST` / `OUTSIDE`).
+     - `close_session(db, session_id, end_time=None)` — ручное закрытие зависшей активной сессии (`end_time` по умолчанию `now(UTC)`).
+
+4. **Контракты и целостность REST API (`/api/v1`):**
+   - `persons.py` (`/persons`): `GET /`, `POST /`, `GET /{person_id}`, `PATCH /{person_id}`, `DELETE /{person_id}` (hard delete со срабатыванием Audit-Safe FK).
+   - `faces.py` (`/faces`): `POST /`, `GET /person/{person_id}`, `GET /{face_id}`, `DELETE /{face_id}`, `POST /recognize`.
+   - `location_points.py` (`/location-points`): `GET /`, `POST /` (`409` при дубликате имени), `GET /{location_id}`, `PATCH /{location_id}` (`409` при дубликате), `DELETE /{location_id}` (`409 Conflict` при наличии связанных `Record` из-за `ON DELETE RESTRICT`).
+   - `records.py` (`/records`): `POST /` (через `AttendanceService.process_record`), `GET /` (фильтры по времени, `person_id`, `location_id`, `is_entry`, `access_granted`), `GET /{record_id}` (журнал неизменяем — без `PATCH`/`DELETE`).
+   - `sessions.py` (`/sessions`): `GET /` (фильтры по `work_date`, `person_id`, `session_type`), `GET /active/{person_id}`, `GET /summary/{person_id}`, `POST /{session_id}/close`, `GET /{session_id}`.
+
+5. **Стратегия тестирования (TDD):**
+   - Перед реализацией каждого шага пишутся тесты (`tests/test_services/`, `tests/test_api/`).
+   - API-тесты используют `httpx.AsyncClient` + `ASGITransport` с подменой зависимости `get_async_session` на тестовую транзакционную `async_session`.
+
+---
+
+## 2. План реализации Этапа 2
+
+1. **[ ] Сервис бизнес-логики (`AttendanceService`):**
+   - Добавить доменные исключения и сервис `app/services/attendance.py` (`process_record`, `close_session`, `get_person_summary`).
+   - Добавить схемы ответа аналитики и ручного закрытия в `app/schemas/session.py` (`SessionCloseRequest`, `AttendanceSummaryResponse`).
+   - Написать тесты в `tests/test_services/test_attendance_service.py` (сначала Red, затем реализация и Green).
+2. **[ ] Каркас FastAPI и зависимости (`app/api/`, `app/main.py`):**
+   - Создать `app/api/dependencies.py` (`get_db`, `get_attendance_service`).
+   - Создать `app/api/v1/router.py` и `app/main.py` (CORS middleware, `GET /health`, подключение `/api/v1`).
+   - Расширить `tests/conftest.py` фикстурой `async_client` (`httpx.AsyncClient`) с override `get_async_session`.
+3. **[ ] Эндпоинты API: Persons (`app/api/v1/endpoints/persons.py`):**
+   - Тесты `tests/test_api/test_persons_api.py` (CRUD, фильтры по `is_active`/`department`, `404`, hard delete с проверкой каскада и `Record.person_id = NULL`).
+   - Реализация роутера `/api/v1/persons`.
+4. **[ ] Эндпоинты API: Faces (`app/api/v1/endpoints/faces.py`):**
+   - Добавить схемы распознавания в `app/schemas/face.py` (`FaceRecognizeRequest`, `FaceRecognizeMatch`).
+   - Тесты `tests/test_api/test_faces_api.py` (CRUD эмбеддингов, `404` при несуществующем сотруднике, `POST /recognize` с ранжированием, `confidence_score`, `is_active`, пустой базой и `422` при неверной размерности).
+   - Реализация роутера `/api/v1/faces`.
+5. **[ ] Эндпоинты API: LocationPoints (`app/api/v1/endpoints/location_points.py`):**
+   - Тесты `tests/test_api/test_location_points_api.py` (CRUD, фильтр по типу, `409 Conflict` при дубликате имени и при удалении точки с привязанными `Record`).
+   - Реализация роутера `/api/v1/location-points`.
+6. **[ ] Эндпоинты API: Records (`app/api/v1/endpoints/records.py`):**
+   - Тесты `tests/test_api/test_records_api.py` (`POST /` запускает переходы сессий через `AttendanceService`, принудительный отказ для неактивного сотрудника, `404` для несуществующих `person`/`location`, фильтрация `GET /`, отсутствие `PATCH`/`DELETE`).
+   - Реализация роутера `/api/v1/records`.
+7. **[ ] Эндпоинты API: Sessions (`app/api/v1/endpoints/sessions.py`):**
+   - Тесты `tests/test_api/test_sessions_api.py` (список с фильтрами, `GET /active/{person_id}`, `GET /summary/{person_id}` за день и диапазон, `POST /{session_id}/close`, граничные ошибки `400`/`404`/`409`).
+   - Реализация роутера `/api/v1/sessions` и финальный прогон всего набора тестов.
