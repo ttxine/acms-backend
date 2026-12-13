@@ -1,9 +1,9 @@
 """CRUD operations for Session (work and rest time-tracking) entity."""
 
 from collections.abc import Sequence
-from datetime import date
+from datetime import date, datetime
 from typing import Optional
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.crud.base import CRUDBase
@@ -60,6 +60,30 @@ class CRUDSession(CRUDBase[Session, SessionCreate, SessionUpdate]):
             statement.order_by(self.model.start_time.asc(), self.model.id.asc())
             .offset(skip)
             .limit(limit)
+        )
+        result = await db.execute(statement)
+        return result.scalars().all()
+
+    async def get_sessions_in_interval(
+        self,
+        db: AsyncSession,
+        *,
+        person_id: int,
+        start_time: datetime,
+        end_time: datetime,
+    ) -> Sequence[Session]:
+        """Fetch sessions overlapping the [start_time, end_time) interval."""
+        statement = (
+            select(self.model)
+            .where(
+                self.model.person_id == person_id,
+                self.model.start_time < end_time,
+                or_(
+                    self.model.end_time.is_(None),
+                    self.model.end_time > start_time,
+                ),
+            )
+            .order_by(self.model.start_time.asc(), self.model.id.asc())
         )
         result = await db.execute(statement)
         return result.scalars().all()

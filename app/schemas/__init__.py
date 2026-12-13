@@ -10,7 +10,14 @@ from app.schemas.location_point import (
 )
 from app.schemas.person import PersonBase, PersonCreate, PersonResponse, PersonUpdate
 from app.schemas.record import RecordBase, RecordCreate, RecordResponse, RecordUpdate
-from app.schemas.session import SessionBase, SessionCreate, SessionResponse, SessionUpdate
+from app.schemas.session import (
+    AttendanceSummaryResponse,
+    SessionBase,
+    SessionCloseRequest,
+    SessionCreate,
+    SessionResponse,
+    SessionUpdate,
+)
 
 __all__ = [
     "BaseSchema",
@@ -34,4 +41,6 @@ __all__ = [
     "SessionCreate",
     "SessionUpdate",
     "SessionResponse",
+    "SessionCloseRequest",
+    "AttendanceSummaryResponse",
 ]

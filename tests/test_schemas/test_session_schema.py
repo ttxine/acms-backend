@@ -5,7 +5,13 @@ import pytest
 from pydantic import ValidationError
 
 from app.models.enums import SessionType
-from app.schemas.session import SessionCreate, SessionResponse, SessionUpdate
+from app.schemas.session import (
+    AttendanceSummaryResponse,
+    SessionCloseRequest,
+    SessionCreate,
+    SessionResponse,
+    SessionUpdate,
+)
 
 
 def test_session_create_active_valid() -> None:
@@ -110,3 +116,38 @@ def test_session_response_from_attributes() -> None:
     assert response.type == SessionType.WORK
     assert response.start_time == start
     assert response.end_time is None
+
+
+
+def test_session_close_request_and_summary_response() -> None:
+    """Test SessionCloseRequest and AttendanceSummaryResponse validation."""
+    empty_close = SessionCloseRequest()
+    assert empty_close.end_time is None
+
+    ts = datetime(2026, 12, 10, 18, 0, 0, tzinfo=timezone.utc)
+    explicit_close = SessionCloseRequest(end_time=ts)
+    assert explicit_close.end_time == ts
+
+    summary = AttendanceSummaryResponse(
+        person_id=10,
+        start_date=date(2026, 12, 10),
+        end_date=date(2026, 12, 10),
+        work_seconds=28800,
+        rest_seconds=3600,
+        total_presence_seconds=32400,
+        current_status="OUTSIDE",
+        active_session=None,
+    )
+    assert summary.total_presence_seconds == 32400
+    assert summary.current_status == "OUTSIDE"
+
+    with pytest.raises(ValidationError):
+        AttendanceSummaryResponse(
+            person_id=10,
+            start_date=date(2026, 12, 10),
+            end_date=date(2026, 12, 10),
+            work_seconds=-1,
+            rest_seconds=0,
+            total_presence_seconds=0,
+            current_status="OUTSIDE",
+        )

@@ -1,7 +1,7 @@
 """Pydantic schemas for Session (work and rest time-tracking) entity."""
 
 from datetime import date, datetime
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import Field, model_validator
 
 from app.models.enums import SessionType
@@ -64,3 +64,25 @@ class SessionResponse(SessionBase):
     """Session representation returned in API responses."""
 
     id: int
+
+
+class SessionCloseRequest(BaseSchema):
+    """Optional payload for manually closing an active session."""
+
+    end_time: Optional[datetime] = Field(
+        None,
+        description="Explicit UTC end timestamp (defaults to current UTC time when omitted)",
+    )
+
+
+class AttendanceSummaryResponse(BaseSchema):
+    """Aggregated work and rest duration summary for an employee over a date range."""
+
+    person_id: int
+    start_date: date
+    end_date: date
+    work_seconds: int = Field(..., ge=0)
+    rest_seconds: int = Field(..., ge=0)
+    total_presence_seconds: int = Field(..., ge=0)
+    current_status: Literal["WORK", "REST", "OUTSIDE"]
+    active_session: Optional[SessionResponse] = None

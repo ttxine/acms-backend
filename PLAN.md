@@ -252,7 +252,7 @@ acms-backend/
 
 ## 2. План реализации Этапа 2
 
-1. **[ ] Сервис бизнес-логики (`AttendanceService`):**
+1. **[ВЫПОЛНЕНО] Сервис бизнес-логики (`AttendanceService`):**
    - Добавить доменные исключения и сервис `app/services/attendance.py` (`process_record`, `close_session`, `get_person_summary`).
    - Добавить схемы ответа аналитики и ручного закрытия в `app/schemas/session.py` (`SessionCloseRequest`, `AttendanceSummaryResponse`).
    - Написать тесты в `tests/test_services/test_attendance_service.py` (сначала Red, затем реализация и Green).
