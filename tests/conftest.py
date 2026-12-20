@@ -3,6 +3,7 @@
 from collections.abc import AsyncGenerator
 import pytest
 import pytest_asyncio
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 from sqlalchemy.pool import NullPool
 from sqlalchemy.ext.asyncio import (
@@ -13,6 +14,8 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from app.core.config import settings
+from app.core.database import get_async_session
+from app.main import app
 from app.models import Base
 
 
@@ -61,3 +64,19 @@ async def async_session(test_engine: AsyncEngine) -> AsyncGenerator[AsyncSession
             yield session
 
         await trans.rollback()
+
+
+@pytest_asyncio.fixture
+async def async_client(async_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
+    """Provide an HTTPX AsyncClient wired to the transactional test AsyncSession."""
+
+    async def _override_get_async_session() -> AsyncGenerator[AsyncSession, None]:
+        yield async_session
+
+    app.dependency_overrides[get_async_session] = _override_get_async_session
+    transport = ASGITransport(app=app)
+    try:
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            yield client
+    finally:
+        app.dependency_overrides.clear()

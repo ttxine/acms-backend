@@ -256,7 +256,7 @@ acms-backend/
    - Добавить доменные исключения и сервис `app/services/attendance.py` (`process_record`, `close_session`, `get_person_summary`).
    - Добавить схемы ответа аналитики и ручного закрытия в `app/schemas/session.py` (`SessionCloseRequest`, `AttendanceSummaryResponse`).
    - Написать тесты в `tests/test_services/test_attendance_service.py` (сначала Red, затем реализация и Green).
-2. **[ ] Каркас FastAPI и зависимости (`app/api/`, `app/main.py`):**
+2. **[ВЫПОЛНЕНО] Каркас FastAPI и зависимости (`app/api/`, `app/main.py`):**
    - Создать `app/api/dependencies.py` (`get_db`, `get_attendance_service`).
    - Создать `app/api/v1/router.py` и `app/main.py` (CORS middleware, `GET /health`, подключение `/api/v1`).
    - Расширить `tests/conftest.py` фикстурой `async_client` (`httpx.AsyncClient`) с override `get_async_session`.
