@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import faces, location_points, persons
+from app.api.v1.endpoints import faces, location_points, persons, records
 
 api_router = APIRouter()
 api_router.include_router(persons.router, prefix="/persons", tags=["persons"])
@@ -12,3 +12,4 @@ api_router.include_router(
     prefix="/location-points",
     tags=["location-points"],
 )
+api_router.include_router(records.router, prefix="/records", tags=["records"])

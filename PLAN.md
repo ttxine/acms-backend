@@ -270,7 +270,7 @@ acms-backend/
 5. **[ВЫПОЛНЕНО] Эндпоинты API: LocationPoints (`app/api/v1/endpoints/location_points.py`):**
    - Тесты `tests/test_api/test_location_points_api.py` (CRUD, фильтр по типу, `409 Conflict` при дубликате имени и при удалении точки с привязанными `Record`).
    - Реализация роутера `/api/v1/location-points`.
-6. **[ ] Эндпоинты API: Records (`app/api/v1/endpoints/records.py`):**
+6. **[ВЫПОЛНЕНО] Эндпоинты API: Records (`app/api/v1/endpoints/records.py`):**
    - Тесты `tests/test_api/test_records_api.py` (`POST /` запускает переходы сессий через `AttendanceService`, принудительный отказ для неактивного сотрудника, `404` для несуществующих `person`/`location`, фильтрация `GET /`, отсутствие `PATCH`/`DELETE`).
    - Реализация роутера `/api/v1/records`.
 7. **[ ] Эндпоинты API: Sessions (`app/api/v1/endpoints/sessions.py`):**

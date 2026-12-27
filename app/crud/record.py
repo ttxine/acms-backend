@@ -106,5 +106,42 @@ class CRUDRecord(CRUDBase[Record, RecordCreate, RecordUpdate]):
         result = await db.execute(statement)
         return result.scalars().all()
 
+    async def get_multi_filtered(
+        self,
+        db: AsyncSession,
+        *,
+        start_time: Optional[datetime] = None,
+        end_time: Optional[datetime] = None,
+        person_id: Optional[int] = None,
+        location_id: Optional[int] = None,
+        is_entry: Optional[bool] = None,
+        access_granted: Optional[bool] = None,
+        skip: int = 0,
+        limit: int = 100,
+    ) -> Sequence[Record]:
+        """Fetch records matching any combination of optional time and domain filters."""
+        statement = select(self.model)
+
+        if start_time is not None:
+            statement = statement.where(self.model.timestamp >= start_time)
+        if end_time is not None:
+            statement = statement.where(self.model.timestamp <= end_time)
+        if person_id is not None:
+            statement = statement.where(self.model.person_id == person_id)
+        if location_id is not None:
+            statement = statement.where(self.model.location_id == location_id)
+        if is_entry is not None:
+            statement = statement.where(self.model.is_entry == is_entry)
+        if access_granted is not None:
+            statement = statement.where(self.model.access_granted == access_granted)
+
+        statement = (
+            statement.order_by(self.model.timestamp.desc(), self.model.id.desc())
+            .offset(skip)
+            .limit(limit)
+        )
+        result = await db.execute(statement)
+        return result.scalars().all()
+
 
 record = CRUDRecord()
