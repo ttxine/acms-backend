@@ -72,6 +72,27 @@ pip install -r requirements.txt
 alembic upgrade head
 ```
 
+### 6. Запуск API-сервера
+
+Запустите сервер разработки FastAPI с автоперезагрузкой:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+После запуска будут доступны:
+* **Проверка состояния:** `http://127.0.0.1:8000/health`
+* **Интерактивная документация Swagger UI:** `http://127.0.0.1:8000/docs`
+* **Документация ReDoc:** `http://127.0.0.1:8000/redoc`
+
+### Основные группы эндпоинтов (`/api/v1`)
+
+* `/api/v1/persons` — управление сотрудниками (CRUD, фильтры по `is_active` и `department`)
+* `/api/v1/faces` — управление 512-мерными эмбеддингами лиц и поиск ближайших совпадений (`POST /api/v1/faces/recognize`)
+* `/api/v1/location-points` — точки прохода (`ENTRY`) и рабочие места (`WORKSTATION`)
+* `/api/v1/records` — неизменяемый журнал проходов (создание запускает переходы сессий через `AttendanceService`)
+* `/api/v1/sessions` — рабочие/отдых сессии, активная сессия (`/active/{person_id}`), сводка времени (`/summary/{person_id}`) и ручное закрытие (`POST /{session_id}/close`)
+
 ---
 
 ## Тестирование
@@ -92,12 +113,14 @@ pytest
 pytest tests/test_schemas
 ```
 
-### Запуск интеграционных тестов CRUD
+### Запуск интеграционных тестов CRUD, сервиса и API
 
-Интеграционные тесты проверяют операции создания, чтения, обновления, удаления и специализированные доменные выборки:
+Интеграционные тесты проверяют операции CRUD, бизнес-логику `AttendanceService` и REST API эндпоинты:
 
 ```bash
 pytest tests/test_crud
+pytest tests/test_services
+pytest tests/test_api
 ```
 
 ### Изоляция и чистота данных в тестах
