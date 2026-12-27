@@ -267,7 +267,7 @@ acms-backend/
    - Добавить схемы распознавания в `app/schemas/face.py` (`FaceRecognizeRequest`, `FaceRecognizeMatch`).
    - Тесты `tests/test_api/test_faces_api.py` (CRUD эмбеддингов, `404` при несуществующем сотруднике, `POST /recognize` с ранжированием, `confidence_score`, `is_active`, пустой базой и `422` при неверной размерности).
    - Реализация роутера `/api/v1/faces`.
-5. **[ ] Эндпоинты API: LocationPoints (`app/api/v1/endpoints/location_points.py`):**
+5. **[ВЫПОЛНЕНО] Эндпоинты API: LocationPoints (`app/api/v1/endpoints/location_points.py`):**
    - Тесты `tests/test_api/test_location_points_api.py` (CRUD, фильтр по типу, `409 Conflict` при дубликате имени и при удалении точки с привязанными `Record`).
    - Реализация роутера `/api/v1/location-points`.
 6. **[ ] Эндпоинты API: Records (`app/api/v1/endpoints/records.py`):**
