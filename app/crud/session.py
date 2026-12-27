@@ -88,5 +88,33 @@ class CRUDSession(CRUDBase[Session, SessionCreate, SessionUpdate]):
         result = await db.execute(statement)
         return result.scalars().all()
 
+    async def get_multi_filtered(
+        self,
+        db: AsyncSession,
+        *,
+        work_date: Optional[date] = None,
+        person_id: Optional[int] = None,
+        session_type: Optional[SessionType] = None,
+        skip: int = 0,
+        limit: int = 100,
+    ) -> Sequence[Session]:
+        """Fetch sessions matching any combination of optional work_date, person, and type filters."""
+        statement = select(self.model)
+
+        if work_date is not None:
+            statement = statement.where(self.model.work_date == work_date)
+        if person_id is not None:
+            statement = statement.where(self.model.person_id == person_id)
+        if session_type is not None:
+            statement = statement.where(self.model.type == session_type)
+
+        statement = (
+            statement.order_by(self.model.start_time.asc(), self.model.id.asc())
+            .offset(skip)
+            .limit(limit)
+        )
+        result = await db.execute(statement)
+        return result.scalars().all()
+
 
 session = CRUDSession()

@@ -207,7 +207,7 @@ acms-backend/
 
 ---
 
-# Текущая задача (Этап 2): Сервисный слой бизнес-логики и REST API эндпоинты
+# Этап 2 [ВЫПОЛНЕНО]: Сервисный слой бизнес-логики и REST API эндпоинты
 
 ## 1. Согласованные архитектурные решения (Этап 2)
 
@@ -273,6 +273,6 @@ acms-backend/
 6. **[ВЫПОЛНЕНО] Эндпоинты API: Records (`app/api/v1/endpoints/records.py`):**
    - Тесты `tests/test_api/test_records_api.py` (`POST /` запускает переходы сессий через `AttendanceService`, принудительный отказ для неактивного сотрудника, `404` для несуществующих `person`/`location`, фильтрация `GET /`, отсутствие `PATCH`/`DELETE`).
    - Реализация роутера `/api/v1/records`.
-7. **[ ] Эндпоинты API: Sessions (`app/api/v1/endpoints/sessions.py`):**
+7. **[ВЫПОЛНЕНО] Эндпоинты API: Sessions (`app/api/v1/endpoints/sessions.py`):**
    - Тесты `tests/test_api/test_sessions_api.py` (список с фильтрами, `GET /active/{person_id}`, `GET /summary/{person_id}` за день и диапазон, `POST /{session_id}/close`, граничные ошибки `400`/`404`/`409`).
    - Реализация роутера `/api/v1/sessions` и финальный прогон всего набора тестов.
