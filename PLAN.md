@@ -260,7 +260,7 @@ acms-backend/
    - Создать `app/api/dependencies.py` (`get_db`, `get_attendance_service`).
    - Создать `app/api/v1/router.py` и `app/main.py` (CORS middleware, `GET /health`, подключение `/api/v1`).
    - Расширить `tests/conftest.py` фикстурой `async_client` (`httpx.AsyncClient`) с override `get_async_session`.
-3. **[ ] Эндпоинты API: Persons (`app/api/v1/endpoints/persons.py`):**
+3. **[ВЫПОЛНЕНО] Эндпоинты API: Persons (`app/api/v1/endpoints/persons.py`):**
    - Тесты `tests/test_api/test_persons_api.py` (CRUD, фильтры по `is_active`/`department`, `404`, hard delete с проверкой каскада и `Record.person_id = NULL`).
    - Реализация роутера `/api/v1/persons`.
 4. **[ ] Эндпоинты API: Faces (`app/api/v1/endpoints/faces.py`):**

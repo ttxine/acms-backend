@@ -1,6 +1,7 @@
 """CRUD operations for Person entity."""
 
 from collections.abc import Sequence
+from typing import Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -51,6 +52,26 @@ class CRUDPerson(CRUDBase[Person, PersonCreate, PersonUpdate]):
             .limit(limit)
             .order_by(self.model.id)
         )
+        result = await db.execute(statement)
+        return result.scalars().all()
+
+    async def get_multi_filtered(
+        self,
+        db: AsyncSession,
+        *,
+        is_active: Optional[bool] = None,
+        department: Optional[str] = None,
+        skip: int = 0,
+        limit: int = 100,
+    ) -> Sequence[Person]:
+        """Fetch people with optional combined active status and department filters."""
+        statement = select(self.model)
+        if is_active is not None:
+            statement = statement.where(self.model.is_active == is_active)
+        if department is not None:
+            statement = statement.where(self.model.department == department)
+
+        statement = statement.order_by(self.model.id).offset(skip).limit(limit)
         result = await db.execute(statement)
         return result.scalars().all()
 
