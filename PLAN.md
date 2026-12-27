@@ -263,7 +263,7 @@ acms-backend/
 3. **[ВЫПОЛНЕНО] Эндпоинты API: Persons (`app/api/v1/endpoints/persons.py`):**
    - Тесты `tests/test_api/test_persons_api.py` (CRUD, фильтры по `is_active`/`department`, `404`, hard delete с проверкой каскада и `Record.person_id = NULL`).
    - Реализация роутера `/api/v1/persons`.
-4. **[ ] Эндпоинты API: Faces (`app/api/v1/endpoints/faces.py`):**
+4. **[ВЫПОЛНЕНО] Эндпоинты API: Faces (`app/api/v1/endpoints/faces.py`):**
    - Добавить схемы распознавания в `app/schemas/face.py` (`FaceRecognizeRequest`, `FaceRecognizeMatch`).
    - Тесты `tests/test_api/test_faces_api.py` (CRUD эмбеддингов, `404` при несуществующем сотруднике, `POST /recognize` с ранжированием, `confidence_score`, `is_active`, пустой базой и `422` при неверной размерности).
    - Реализация роутера `/api/v1/faces`.

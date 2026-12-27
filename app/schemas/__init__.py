@@ -1,7 +1,14 @@
 """Pydantic schemas package."""
 
 from app.schemas.base import BaseSchema
-from app.schemas.face import FaceBase, FaceCreate, FaceResponse, FaceUpdate
+from app.schemas.face import (
+    FaceBase,
+    FaceCreate,
+    FaceRecognizeMatch,
+    FaceRecognizeRequest,
+    FaceResponse,
+    FaceUpdate,
+)
 from app.schemas.location_point import (
     LocationPointBase,
     LocationPointCreate,
@@ -29,6 +36,8 @@ __all__ = [
     "FaceCreate",
     "FaceUpdate",
     "FaceResponse",
+    "FaceRecognizeRequest",
+    "FaceRecognizeMatch",
     "LocationPointBase",
     "LocationPointCreate",
     "LocationPointUpdate",

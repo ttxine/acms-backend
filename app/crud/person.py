@@ -75,5 +75,18 @@ class CRUDPerson(CRUDBase[Person, PersonCreate, PersonUpdate]):
         result = await db.execute(statement)
         return result.scalars().all()
 
+    async def get_by_ids(
+        self,
+        db: AsyncSession,
+        *,
+        person_ids: Sequence[int],
+    ) -> Sequence[Person]:
+        """Fetch multiple employees by their IDs in a single query."""
+        if not person_ids:
+            return []
+        statement = select(self.model).where(self.model.id.in_(person_ids))
+        result = await db.execute(statement)
+        return result.scalars().all()
+
 
 person = CRUDPerson()

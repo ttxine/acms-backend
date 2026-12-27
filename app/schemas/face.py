@@ -42,3 +42,38 @@ class FaceResponse(FaceBase):
 
     id: int
     created_at: datetime
+
+
+class FaceRecognizeRequest(BaseSchema):
+    """Payload for biometric face recognition search."""
+
+    embedding: list[float] = Field(
+        ...,
+        min_length=512,
+        max_length=512,
+        description="512-dimensional query vector embedding",
+    )
+    limit: int = Field(
+        1,
+        ge=1,
+        le=50,
+        description="Maximum number of nearest candidates to return",
+    )
+    threshold: Optional[float] = Field(
+        None,
+        ge=0.0,
+        le=2.0,
+        description="Optional maximum cosine distance cutoff",
+    )
+
+
+class FaceRecognizeMatch(BaseSchema):
+    """Single recognition candidate returned by POST /api/v1/faces/recognize."""
+
+    face_id: int
+    person_id: int
+    full_name: str
+    department: Optional[str] = None
+    is_active: bool
+    distance: float = Field(..., ge=0.0, le=2.0)
+    confidence_score: float = Field(..., ge=0.0, le=1.0)
